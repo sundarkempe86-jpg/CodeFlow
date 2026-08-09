@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeFlow v3 - Next-Gen LeetCode-Surpassing DSA & AI Platform</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Monaco Editor -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.38.0/min/vs/loader.min.js"></script>
+
+  <!-- Pyodide Python Engine -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+
+  <!-- Three.js for 3D Data Structure Visualization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Marked.js for Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur px-4 py-2 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <button id="toggle-sidebar" class="text-slate-400 hover:text-white lg:hidden">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+      <div class="flex items-center space-x-2">
+        <div class="bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white p-2 rounded-xl shadow-lg flex items-center justify-center font-bold text-lg">
+          <i class="fa-solid fa-code"></i>
+        </div>
+        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">CodeFlow v3</span>
+      </div>
+      <span class="text-[11px] bg-indigo-950/80 text-indigo-300 border border-indigo-700/60 px-2.5 py-0.5 rounded-full font-semibold hidden md:inline">Next-Gen Platform</span>
+    </div>
+
+    <!-- STATS, RATING, CLOUD SYNC & ACTIONS -->
+    <div class="flex items-center space-x-2.5">
+      <!-- User Elo Rating Badge -->
+      <div id="open-badges-btn" class="cursor-pointer flex items-center space-x-1.5 bg-purple-950/50 border border-purple-800/60 text-purple-300 px-2.5 py-1 rounded-full text-xs font-semibold hover:border-purple-600 transition" title="View Rating & Achievement Badges">
+        <i class="fa-solid fa-star text-amber-400"></i>
+        <span id="user-rating-display">1200</span> Rating
+      </div>
+
+      <!-- Cloud Sync Status -->
+      <button id="open-sync-btn" class="flex items-center space-x-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-full text-xs font-medium text-slate-300 transition" title="Real-Time Cloud Sync">
+        <i id="sync-icon" class="fa-solid fa-cloud text-indigo-400"></i>
+        <span id="sync-status-text" class="hidden sm:inline">Cloud Sync</span>
+      </button>
+
+      <!-- Active User Account Dropdown -->
+      <button id="user-profile-btn" class="flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-200 transition">
+        <i class="fa-solid fa-circle-user text-indigo-400"></i>
+        <span id="active-username-display">Sundar_Kempe</span>
+      </button>
+
+      <!-- Streak & Solved -->
+      <div class="flex items-center space-x-1 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-full text-xs font-semibold">
+        <i class="fa-solid fa-fire text-amber-500 animate-pulse"></i>
+        <span id="streak-counter">1</span>d
+      </div>
+      <div class="flex items-center space-x-1 bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 px-2.5 py-1 rounded-full text-xs font-semibold">
+        <i class="fa-solid fa-trophy text-amber-400"></i>
+        <span id="solved-counter">0</span>
+      </div>
+
+      <!-- Actions: LeetCode Importer, AI Interviewer, Settings -->
+      <button id="open-importer-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1 transition" title="Import Problem from LeetCode / Codeforces">
+        <i class="fa-solid fa-file-import"></i>
+        <span class="hidden md:inline">Import Problem</span>
+      </button>
+      <button id="open-interviewer-btn" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
+        <i class="fa-solid fa-robot"></i>
+        <span class="hidden md:inline">AI Interviewer</span>
+      </button>
+      <button id="open-settings-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 p-1.5 rounded-lg text-xs transition" title="Settings">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR: PROBLEM ROADMAP & NAVIGATOR -->
+    <aside id="sidebar" class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300 z-20">
+      <div class="p-3 border-b border-slate-800 space-y-2">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+          <input type="text" id="problem-search" placeholder="Search 14 patterns, companies..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-1 text-xs">
+          <select id="category-filter" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none">
+            <option value="ALL">All 14 Patterns</option>
+            <option value="Arrays & Hashing">Arrays & Hashing</option>
+            <option value="Two Pointers">Two Pointers</option>
+            <option value="Sliding Window">Sliding Window</option>
+            <option value="Stack & Queue">Stack & Queue</option>
+            <option value="Binary Search">Binary Search</option>
+            <option value="Linked List">Linked List</option>
+            <option value="Trees">Trees</option>
+            <option value="Tries">Tries</option>
+            <option value="Heap / Priority Queue">Heap / Priority Queue</option>
+            <option value="Backtracking">Backtracking</option>
+            <option value="Graphs">Graphs</option>
+            <option value="Dynamic Programming">Dynamic Programming</option>
+            <option value="Greedy Algorithms">Greedy Algorithms</option>
+            <option value="Bit Manipulation">Bit Manipulation</option>
+          </select>
+          <select id="company-filter" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none">
+            <option value="ALL">All Companies</option>
+            <option value="Google">Google</option>
+            <option value="Amazon">Amazon</option>
+            <option value="Microsoft">Microsoft</option>
+            <option value="Meta">Meta</option>
+            <option value="Apple">Apple</option>
+            <option value="TCS">TCS</option>
+            <option value="Infosys">Infosys</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Problem List -->
+      <div id="problem-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <!-- Rendered dynamically -->
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden bg-slate-950">
+
+      <!-- LEFT SUB-PANEL: DESCRIPTION, 3D VISUALIZER, HINTS & NOTES -->
+      <div class="lg:w-5/12 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col h-1/2 lg:h-full bg-slate-900/60">
+        <div class="bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center space-x-2 text-xs font-semibold">
+            <button id="tab-desc" class="desc-tab active border-b-2 border-indigo-500 text-indigo-400 pb-1 px-2">Problem</button>
+            <button id="tab-3d" class="desc-tab text-slate-400 hover:text-slate-200 pb-1 px-2 flex items-center space-x-1">
+              <i class="fa-solid fa-cubes text-purple-400"></i>
+              <span>3D Spatial</span>
+            </button>
+            <button id="tab-hints" class="desc-tab text-slate-400 hover:text-slate-200 pb-1 px-2">Hints</button>
+            <button id="tab-notes" class="desc-tab text-slate-400 hover:text-slate-200 pb-1 px-2">Notes</button>
+          </div>
+          <button id="review-flag-btn" class="text-slate-400 hover:text-amber-400 text-sm transition" title="Flag for Review">
+            <i class="fa-regular fa-bookmark"></i>
+          </button>
+        </div>
+
+        <!-- Problem Description View -->
+        <div id="view-desc" class="flex-1 overflow-y-auto p-4 space-y-3 text-slate-300 text-sm">
+          <div class="flex items-center justify-between">
+            <h1 id="problem-title" class="text-lg font-bold text-white">Select a Problem</h1>
+            <span id="problem-difficulty" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-900/50 text-emerald-400 border border-emerald-700/50">Easy</span>
+          </div>
+
+          <div id="company-tags" class="flex flex-wrap gap-1"></div>
+          <div id="problem-tags" class="flex flex-wrap gap-1"></div>
+
+          <div id="problem-body" class="prose prose-invert prose-sm max-w-none space-y-2 leading-relaxed"></div>
+
+          <div class="border-t border-slate-800 pt-3">
+            <h3 class="font-semibold text-xs text-slate-400 uppercase tracking-wider mb-2">Constraints</h3>
+            <ul id="problem-constraints" class="list-disc list-inside text-xs text-slate-400 space-y-1 font-mono"></ul>
+          </div>
+        </div>
+
+        <!-- 3D DATA STRUCTURE VISUALIZER VIEW -->
+        <div id="view-3d" class="hidden flex-1 flex flex-col p-3 bg-slate-950 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-indigo-400"><i class="fa-solid fa-cube mr-1"></i>3D Algorithm Simulation</span>
+            <div class="flex items-center space-x-1">
+              <button id="render-3d-array-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-0.5 rounded text-[11px]">3D Array</button>
+              <button id="render-3d-tree-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-0.5 rounded text-[11px]">3D Tree</button>
+              <button id="render-3d-list-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-0.5 rounded text-[11px]">3D List</button>
+            </div>
+          </div>
+          <div id="visualizer3d-container" class="flex-1 w-full bg-slate-900 rounded-lg border border-slate-800 min-h-[220px]"></div>
+        </div>
+
+        <!-- Hints View -->
+        <div id="view-hints" class="hidden flex-1 overflow-y-auto p-4 space-y-3 text-slate-300 text-sm">
+          <h2 class="font-bold text-sm text-white">Algorithmic Hints</h2>
+          <div id="hints-container" class="space-y-2"></div>
+          <hr class="border-slate-800">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-sm text-white">Optimal Strategy</h2>
+              <button id="toggle-solution-btn" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 px-2.5 py-1 rounded">Show Solution</button>
+            </div>
+            <div id="solution-box" class="hidden bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs space-y-2">
+              <div class="flex space-x-4 text-slate-400 font-mono">
+                <div>Time: <span id="sol-time" class="text-indigo-400">O(N)</span></div>
+                <div>Space: <span id="sol-space" class="text-purple-400">O(1)</span></div>
+              </div>
+              <p id="sol-explanation" class="text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes View -->
+        <div id="view-notes" class="hidden flex-1 flex flex-col p-4 space-y-2">
+          <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Notes & Mistakes Log</label>
+          <textarea id="notes-editor" placeholder="Record edge cases and mistakes..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 font-mono resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- RIGHT SUB-PANEL: MONACO EDITOR, VARIABLE INSPECTOR & AI -->
+      <div class="lg:w-7/12 flex flex-col h-1/2 lg:h-full">
+        <div class="bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <select id="language-select" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-200 font-medium focus:outline-none">
+              <option value="python">Python 3 (Pyodide)</option>
+              <option value="java">Java (Judge0)</option>
+              <option value="cpp">C++ (Judge0)</option>
+              <option value="javascript">JavaScript (NodeJS)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button id="ai-debug-btn" class="bg-purple-900/60 border border-purple-700/60 hover:bg-purple-800 text-purple-200 px-3 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+              <span>AI Debug</span>
+            </button>
+            <button id="run-code-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-play"></i>
+              <span>Run Code</span>
+            </button>
+            <button id="mark-solved-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Solve</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Monaco Editor -->
+        <div class="flex-1 relative min-h-[200px]">
+          <div id="monaco-container" class="absolute inset-0"></div>
+        </div>
+
+        <!-- Console & Variable Inspector Split Panel -->
+        <div class="h-44 bg-slate-900 border-t border-slate-800 flex flex-col">
+          <div class="bg-slate-900/90 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between text-xs font-medium">
+            <div class="flex items-center space-x-3">
+              <button id="tab-console" class="console-tab active text-indigo-400 font-semibold border-b-2 border-indigo-500 pb-0.5">Test Output</button>
+              <button id="tab-inspector" class="console-tab text-slate-400 hover:text-slate-200 pb-0.5 flex items-center space-x-1">
+                <i class="fa-solid fa-bug text-emerald-400"></i>
+                <span>Variable State Inspector</span>
+              </button>
+              <button id="tab-ai" class="console-tab text-slate-400 hover:text-slate-200 pb-0.5 flex items-center space-x-1">
+                <i class="fa-solid fa-robot text-purple-400"></i>
+                <span>AI Tutor & Debugger</span>
+              </button>
+            </div>
+            <button id="clear-console-btn" class="text-slate-500 hover:text-slate-300 text-xs">Clear</button>
+          </div>
+
+          <div id="view-console" class="flex-1 overflow-y-auto p-3 font-mono text-xs text-slate-300 space-y-2 bg-slate-950">
+            <div class="text-slate-500 italic">Click "Run Code" to execute test cases against your solution...</div>
+          </div>
+
+          <div id="view-inspector" class="hidden flex-1 overflow-y-auto p-3 font-mono text-xs text-slate-300 space-y-2 bg-slate-950">
+            <div class="text-indigo-400 font-semibold mb-1"><i class="fa-solid fa-magnifying-glass-chart mr-1"></i> Live Variable Inspector & Memory State</div>
+            <div id="inspector-content" class="bg-slate-900 p-2 rounded border border-slate-800 text-slate-400">Run solution to inspect variable states and memory execution call stack.</div>
+          </div>
+
+          <div id="view-ai" class="hidden flex-1 flex flex-col p-3 bg-slate-950 space-y-2 overflow-y-auto">
+            <div id="ai-response-box" class="flex-1 text-xs text-slate-300 space-y-2 overflow-y-auto">
+              <div class="bg-slate-900 border border-slate-800 rounded p-2.5 text-slate-400">
+                <p><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>AI Assistant Ready:</strong> Connect Cloud Gemini or Local Self-Hosted Ollama for 100% offline AI tutoring!</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2 pt-1">
+              <input type="text" id="ai-user-input" placeholder="Ask AI: e.g. 'How can I optimize time complexity from O(N^2) to O(N)?'" class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+              <button id="ai-send-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded text-xs font-semibold">Ask AI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: REAL-TIME CLOUD SYNC SETTINGS -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h2 class="text-base font-bold text-white"><i class="fa-solid fa-cloud-arrow-up text-indigo-400 mr-2"></i>Real-Time Cloud Sync Setup</h2>
+        <button id="close-sync-modal-btn" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-300">Synchronize your code, solved status, streak, and notes in real-time across your phone, laptop, and tablet using GitHub Gist!</p>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">GitHub Personal Access Token (Gist scope)</label>
+          <input type="password" id="github-pat-input" placeholder="ghp_..." class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 font-mono">
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <button id="sync-push-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded text-xs font-semibold">Push to Cloud Gist</button>
+          <button id="sync-pull-btn" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded text-xs font-semibold">Pull from Cloud Gist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LEETCODE / CODEFORCES PROBLEM IMPORTER STUDIO -->
+  <div id="importer-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h2 class="text-base font-bold text-white"><i class="fa-solid fa-file-import text-indigo-400 mr-2"></i>LeetCode / Codeforces Importer Studio</h2>
+        <button id="close-importer-modal-btn" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <label class="block text-slate-300 font-semibold">Enter LeetCode URL or Problem Slug</label>
+        <input type="text" id="leetcode-url-input" placeholder="https://leetcode.com/problems/trapping-rain-water/" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 font-mono">
+        <button id="start-import-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white p-2 rounded text-xs font-semibold">Import & Convert to CodeFlow Format</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI TECHNICAL INTERVIEWER MODE -->
+  <div id="interviewer-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h2 class="text-base font-bold text-white"><i class="fa-solid fa-user-astronaut text-purple-400 mr-2"></i>AI Technical Interviewer</h2>
+        <button id="close-interviewer-modal-btn" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div id="interviewer-chat" class="bg-slate-950 p-3 rounded border border-slate-800 h-48 overflow-y-auto space-y-2 text-slate-300 font-mono">
+          <div class="bg-purple-950/60 border border-purple-800/60 p-2 rounded text-purple-200">
+            🤖 <strong>AI Interviewer:</strong> Welcome! I am your AI Technical Interviewer. Explain your approach to solving "${PROBLEM_DATABASE[0].title}" before typing your code!
+          </div>
+        </div>
+        <div class="flex space-x-2">
+          <input type="text" id="interviewer-input" placeholder="Type your verbal approach or answer..." class="flex-1 bg-slate-950 border border-slate-800 rounded p-2 text-slate-200">
+          <button id="interviewer-send-btn" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded text-xs font-semibold">Respond</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h2 class="text-base font-bold text-white"><i class="fa-solid fa-gear text-indigo-400 mr-2"></i>Platform Settings</h2>
+        <button id="close-settings-modal-btn" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">AI Provider Engine</label>
+          <select id="ai-provider-select" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200">
+            <option value="gemini">Google Gemini Cloud API</option>
+            <option value="ollama">Local Self-Hosted Ollama (http://localhost:11434)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Gemini API Key</label>
+          <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 font-mono">
+        </div>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button id="save-settings-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded text-xs font-semibold">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SCRIPTS -->
+  <script src="problems.js"></script>
+  <script src="visualizer3d.js"></script>
+  <script src="sync.js"></script>
+  <script src="importer.js"></script>
+  <script src="gamification.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
